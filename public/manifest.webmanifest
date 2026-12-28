@@ -1,0 +1,15 @@
+{
+  "name": "Deriv — Every step checked. Every mark earned.",
+  "short_name": "Deriv",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f4ef",
+  "theme_color": "#1d4e5f",
+  "icons": [
+    {
+      "src": "/assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
