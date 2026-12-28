@@ -7,6 +7,12 @@
     "binding": "ASSETS",
     "run_worker_first": ["/api/*"]
   },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_id": "1dbbfe12-8f28-4d31-9603-096ff15bde35"
+    }
+  ],
   "vars": {
     "AUTO_SEED_DEMO": "true",
     "SESSION_TTL_HOURS": "168",
