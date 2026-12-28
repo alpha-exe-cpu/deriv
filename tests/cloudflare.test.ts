@@ -3,6 +3,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { describe, it } from 'node:test';
 import { onRequest } from '../functions/api/[[path]].ts';
 import type { CloudflareEnv, D1Database, D1PreparedStatement, R2Bucket } from '../functions/_lib/types.ts';
+import worker from '../worker.ts';
 
 const TINY_JPEG_B64 =
   '/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=';
@@ -187,5 +188,25 @@ describe('Cloudflare Pages Functions (D1 + R2 / D1-only fallback)', () => {
     const fileRes = await call(env, `/api/v1/files/${sub.data.pages[0].file_id}`, { token });
     assert.equal(fileRes.status, 200);
     assert.equal(fileRes.headers.get('content-type'), 'image/jpeg');
+  });
+
+  it('routes /api/* and static assets cleanly through worker.ts', async () => {
+    const mockAssets = {
+      async fetch() {
+        return new Response('<html>Deriv</html>', { headers: { 'Content-Type': 'text/html' } });
+      },
+    };
+    const apiRes = await worker.fetch(new Request('https://deriv.workers.dev/api/v1/health'), {
+      ASSETS: mockAssets,
+    });
+    assert.equal(apiRes.status, 200);
+    const apiJson = await apiRes.json();
+    assert.equal(apiJson.service, 'deriv');
+
+    const htmlRes = await worker.fetch(new Request('https://deriv.workers.dev/'), {
+      ASSETS: mockAssets,
+    });
+    assert.equal(htmlRes.status, 200);
+    assert.ok((await htmlRes.text()).includes('Deriv'));
   });
 });
