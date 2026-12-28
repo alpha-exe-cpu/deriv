@@ -1,0 +1,20 @@
+# Copy to wrangler.toml if deploying via Wrangler CLI instead of the Cloudflare Pages Dashboard.
+name = "deriv"
+compatibility_date = "2026-01-01"
+pages_build_output_dir = "public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "deriv-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+# Optional: Uncomment after creating an R2 bucket for large file uploads (>1.4 MB).
+# Without R2, Deriv automatically falls back to storing smaller files inside D1.
+# [[r2_buckets]]
+# binding = "UPLOADS"
+# bucket_name = "deriv-uploads"
+
+[vars]
+AUTO_SEED_DEMO = "true"
+SESSION_TTL_HOURS = "168"
+MAX_UPLOAD_MB = "15"

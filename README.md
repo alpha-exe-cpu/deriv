@@ -262,6 +262,26 @@ All endpoints accept either the HttpOnly web session cookie or `Authorization: B
 
 ---
 
+## Deploy to Cloudflare Pages
+
+Deriv includes a zero-dependency **Cloudflare Pages Functions** backend (`functions/api/[[path]].ts`) backed by **Cloudflare D1** (SQLite) and optional **Cloudflare R2** object storage — so you can host it directly from this GitHub repo with no build step.
+
+1. In the **Cloudflare Dashboard**, go to **Workers & Pages → Create → Pages → Connect to Git** and select `alpha-exe-cpu/deriv`.
+2. Use these build settings:
+   - **Framework preset:** `None`
+   - **Build command:** *(leave empty)*
+   - **Build output directory:** `public`
+3. Create a free **D1 database** (e.g., `deriv-db`) under **Storage & Databases → D1**.
+4. Go to your Pages project → **Settings → Bindings** (or **Functions → Bindings**):
+   - Add a **D1 database** binding named **`DB`** → select `deriv-db`.
+   - *(Optional)* Add an **R2 bucket** binding named **`UPLOADS`** for large uploads (`> 1.4 MB`). Without R2, Deriv automatically stores smaller uploaded files inside D1 (`file_blobs`) so it runs cleanly on a D1-only free account.
+5. *(Optional)* Under **Settings → Environment variables**, set `AUTO_SEED_DEMO=false` if you want an empty production database instead of the demo accounts (`deriv123`).
+6. Trigger a **Retry deployment** (or push to `main`). The database schema (`cloudflare/schema.sql`) and optional demo seed initialize automatically on the first API request.
+
+*(If deploying via Wrangler CLI instead, copy `wrangler.toml.example` to `wrangler.toml` and fill in your D1 `database_id`.)*
+
+---
+
 ## Contributing
 
 Contributions will be welcome once the initial project scaffold is in place. Expected guidelines:
